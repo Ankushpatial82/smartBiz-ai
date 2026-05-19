@@ -1,0 +1,71 @@
+{% extends "core/base.html" %}
+
+{% block title %}{{ customer.name }} - Customer Details{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex justify-between items-center">
+    <a href="{% url 'customer_list' %}" class="text-gray-400 hover:text-white flex items-center gap-2">
+        <i class="bi bi-arrow-left"></i> Back to CRM
+    </a>
+    <div class="flex gap-2">
+        <span class="bg-yellow-900/30 text-yellow-400 border border-yellow-900/50 px-4 py-2 rounded-xl font-bold">
+            ⭐ {{ customer.loyalty_points }} Loyalty Points
+        </span>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="glass-card rounded-2xl p-8 border border-gray-700/50">
+        <div class="text-center mb-8">
+            <div class="w-24 h-24 rounded-full bg-gradient-to-r from-brandBlue to-brandPurple flex items-center justify-center text-white font-black text-4xl mx-auto mb-4 shadow-xl">
+                {{ customer.name|make_list|first|upper }}
+            </div>
+            <h2 class="text-2xl font-bold text-white">{{ customer.name }}</h2>
+            <p class="text-gray-400">{{ customer.phone|default:"No Phone" }}</p>
+            <p class="text-gray-500 text-xs mt-1">Customer since {{ customer.created_at|date:"M Y" }}</p>
+        </div>
+        
+        <div class="space-y-4 border-t border-gray-700 pt-6">
+            <div class="flex justify-between">
+                <span class="text-gray-500 text-sm">Email</span>
+                <span class="text-gray-300 text-sm">{{ customer.email|default:"N/A" }}</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-gray-500 text-sm">Total Orders</span>
+                <span class="text-gray-300 text-sm">{{ history.count }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="lg:col-span-2">
+        <div class="glass-card rounded-2xl p-6 border border-gray-700/50">
+            <h3 class="text-lg font-bold text-white mb-6">Purchase History</h3>
+            <div class="overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="border-b border-gray-800">
+                        <tr>
+                            <th class="pb-3 text-gray-500 text-xs uppercase tracking-wider">Date</th>
+                            <th class="pb-3 text-gray-500 text-xs uppercase tracking-wider">Product</th>
+                            <th class="pb-3 text-gray-500 text-xs uppercase tracking-wider text-right">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-800/50">
+                        {% for sale in history %}
+                        <tr class="hover:bg-gray-800/20">
+                            <td class="py-4 text-gray-400 text-sm">{{ sale.date|date:"d M Y" }}</td>
+                            <td class="py-4">
+                                <p class="text-white text-sm font-medium">{{ sale.product.name }}</p>
+                                <p class="text-[10px] text-gray-500">Qty: {{ sale.quantity }} • Disc: ₹{{ sale.discount }}</p>
+                            </td>
+                            <td class="py-4 text-right text-white font-bold">₹{{ sale.total_price }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="py-8 text-center text-gray-600">No purchase history found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

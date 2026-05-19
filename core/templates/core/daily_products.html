@@ -1,0 +1,184 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Daily Product Analysis - Smart Biz AI{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div>
+        <h1 class="text-3xl font-bold text-white">Product Analysis</h1>
+        <p class="text-gray-400">Deep dive into your product performance and daily sales insights</p>
+    </div>
+    
+    <!-- Filters -->
+    <div class="flex flex-wrap gap-3">
+        <form method="GET" class="flex gap-2">
+            <select name="range" onchange="this.form.submit()" class="bg-gray-800 border-gray-700 text-white rounded-xl px-4 py-2 focus:ring-brandBlue outline-none">
+                <option value="today" {% if selected_range == 'today' %}selected{% endif %}>Today</option>
+                <option value="week" {% if selected_range == 'week' %}selected{% endif %}>Last 7 Days</option>
+                <option value="month" {% if selected_range == 'month' %}selected{% endif %}>Last 30 Days</option>
+            </select>
+            <select name="category" onchange="this.form.submit()" class="bg-gray-800 border-gray-700 text-white rounded-xl px-4 py-2 focus:ring-brandBlue outline-none">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if request.GET.category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+<!-- Smart Insights Section -->
+{% if insights %}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+    {% for insight in insights %}
+    <div class="glass-card p-4 rounded-2xl border-l-4 {% if '🚀' in insight %}border-green-500{% elif '⚠️' in insight %}border-yellow-500{% else %}border-blue-500{% endif %}">
+        <p class="text-white text-sm font-medium">{{ insight }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Charts Section -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="glass-card p-6 rounded-2xl border border-gray-700/50">
+        <h3 class="text-lg font-bold text-white mb-4">Revenue by Product</h3>
+        <div class="h-64">
+            <canvas id="salesChart"></canvas>
+        </div>
+    </div>
+    <div class="glass-card p-6 rounded-2xl border border-gray-700/50">
+        <h3 class="text-lg font-bold text-white mb-4">Profit Distribution</h3>
+        <div class="h-64 flex justify-center">
+            <canvas id="profitChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
+    <!-- Top Sellers -->
+    <div class="glass-card p-6 rounded-2xl border border-gray-700/50 xl:col-span-1">
+        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+            <i class="bi bi-trophy text-yellow-500"></i> Top Sellers
+        </h3>
+        <div class="space-y-4">
+            {% for item in top_selling %}
+            <div class="flex items-center justify-between p-3 rounded-xl bg-gray-800/40 border border-gray-700/30">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-green-900/30 flex items-center justify-center text-green-400 font-bold">
+                        {{ forloop.counter }}
+                    </div>
+                    <div>
+                        <p class="text-white font-medium text-sm">{{ item.product.name }}</p>
+                        <p class="text-gray-500 text-xs">{{ item.sold }} units sold</p>
+                    </div>
+                </div>
+                <p class="text-green-400 font-bold">₹{{ item.revenue|floatformat:0 }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Performance Table -->
+    <div class="glass-card rounded-2xl border border-gray-700/50 xl:col-span-2 overflow-hidden">
+        <div class="p-4 border-b border-gray-700 flex justify-between items-center bg-gray-800/30">
+            <h3 class="text-lg font-bold text-white">Full Performance List</h3>
+            <span class="text-xs text-gray-400">{{ product_stats|length }} Products analyzed</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="text-gray-500 text-xs uppercase tracking-wider">
+                        <th class="p-4 font-medium">Product</th>
+                        <th class="p-4 font-medium text-center">Sold</th>
+                        <th class="p-4 font-medium text-right">Revenue</th>
+                        <th class="p-4 font-medium text-right">Profit</th>
+                        <th class="p-4 font-medium text-center">Stock</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-800">
+                    {% for item in product_stats %}
+                    <tr class="hover:bg-gray-800/30 transition-colors">
+                        <td class="p-4 font-medium text-white text-sm">{{ item.product.name }}</td>
+                        <td class="p-4 text-center">
+                            <span class="px-2 py-1 rounded bg-blue-900/20 text-blue-400 text-xs font-bold">{{ item.sold }}</span>
+                        </td>
+                        <td class="p-4 text-right text-white font-bold text-sm">₹{{ item.revenue|floatformat:2 }}</td>
+                        <td class="p-4 text-right {% if item.profit > 0 %}text-green-400{% else %}text-red-400{% endif %} font-bold text-sm">
+                            ₹{{ item.profit|floatformat:2 }}
+                        </td>
+                        <td class="p-4 text-center">
+                            <span class="text-xs {% if item.stock < 10 %}text-red-400 font-bold animate-pulse{% else %}text-gray-400{% endif %}">
+                                {{ item.stock }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const labels = {{ chart_labels|safe }} || [];
+        const salesData = {{ chart_sales|safe }} || [];
+        const profitData = {{ chart_profits|safe }} || [];
+
+        if (!labels || labels.length === 0) {
+            console.log("No data for charts");
+            return;
+        }
+
+        // Sales Bar Chart
+        new Chart(document.getElementById('salesChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Revenue (INR)',
+                    data: salesData,
+                    backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                    borderColor: '#3b82f6',
+                    borderWidth: 1,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#374151' }, ticks: { color: '#9ca3af' } },
+                    x: { grid: { display: false }, ticks: { color: '#9ca3af' } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // Profit Pie Chart
+        new Chart(document.getElementById('profitChart'), {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: profitData,
+                    backgroundColor: [
+                        '#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#6366f1'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right', labels: { color: '#9ca3af', padding: 20 } }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

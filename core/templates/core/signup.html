@@ -1,0 +1,60 @@
+{% extends 'core/base.html' %}
+
+{% block noauth_content %}
+<div class="min-h-screen bg-darkBg flex items-center justify-center p-4 relative overflow-hidden">
+    <!-- Glow Background -->
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg h-[400px] bg-brandPurple/20 blur-[120px] rounded-full pointer-events-none"></div>
+
+    <div class="w-full max-w-md relative z-10 my-8">
+        <div class="text-center mb-8">
+            <a href="{% url 'landing_page' %}" class="inline-flex items-center gap-2 text-2xl font-bold text-white mb-2">
+                <i class="bi bi-robot text-brandPurple"></i> Smart Biz AI
+            </a>
+            <p class="text-gray-400 text-sm">Create your startup account.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-8 glow-effect">
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                
+                {% for field in form %}
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <p class="text-gray-500 text-xs mt-1">{{ field.help_text|safe }}</p>
+                        {% endif %}
+                        {% if field.errors %}
+                            <p class="text-red-400 text-xs mt-1 font-semibold">{{ field.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="w-full py-3 mt-4 bg-gradient-to-r from-brandPurple to-brandBlue text-white font-bold rounded-lg shadow-lg shadow-brandPurple/30 hover:opacity-90 hover:-translate-y-0.5 transition-all">
+                    Create Account
+                </button>
+            </form>
+
+            <p class="mt-6 text-center text-sm text-gray-400">
+                Already have an account? <a href="{% url 'login' %}" class="text-white hover:text-brandPurple font-medium transition-colors">Sign in</a>
+            </p>
+        </div>
+    </div>
+</div>
+<!-- Quick override for form fields since Django outputs raw inputs -->
+<style>
+    input[type="text"], input[type="password"], input[type="email"] {
+        width: 100%;
+        background-color: rgba(15, 23, 42, 0.5);
+        border: 1px solid #334155;
+        border-radius: 0.5rem;
+        padding: 0.5rem 1rem;
+        color: white;
+        transition: border-color 0.2s;
+    }
+    input[type="text"]:focus, input[type="password"]:focus, input[type="email"]:focus {
+        outline: none;
+        border-color: #8b5cf6;
+    }
+</style>
+{% endblock %}

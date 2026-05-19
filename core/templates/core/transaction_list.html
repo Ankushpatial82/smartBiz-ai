@@ -1,0 +1,136 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold text-white">Transactions</h1>
+    <div class="flex gap-2">
+        <form action="{% url 'import_json' %}" method="post" enctype="multipart/form-data" id="importForm" class="hidden">
+            {% csrf_token %}
+            <input type="file" name="json_file" onchange="this.form.submit()">
+        </form>
+        <button onclick="document.querySelector('#importForm input').click()" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 text-sm font-semibold rounded-lg border border-gray-700 transition-all">
+            <i class="bi bi-upload"></i> Import
+        </button>
+        <a href="{% url 'add_transaction' %}" class="px-4 py-2 bg-brandBlue hover:bg-blue-600 text-white text-sm font-semibold rounded-lg shadow-lg shadow-brandBlue/20 transition-all"><i class="bi bi-plus-circle"></i> Quick Add</a>
+    </div>
+</div>
+
+<div class="glass-card rounded-2xl p-4 glow-effect mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div>
+            <input type="text" id="searchTitle" class="w-full bg-gray-900/50 border border-gray-700 rounded-lg p-2.5 text-white text-sm focus:outline-none focus:border-brandBlue" placeholder="Search by title...">
+        </div>
+        <div>
+            <select id="filterCategory" class="w-full bg-gray-900/50 border border-gray-700 rounded-lg p-2.5 text-white text-sm appearance-none focus:outline-none focus:border-brandBlue">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.name }}">{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <select id="filterType" class="w-full bg-gray-900/50 border border-gray-700 rounded-lg p-2.5 text-white text-sm appearance-none focus:outline-none focus:border-brandBlue">
+                <option value="">All Types</option>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+            </select>
+        </div>
+        <div>
+            <button id="resetFilters" class="w-full py-2.5 bg-gray-700 hover:bg-gray-600 text-white font-medium rounded-lg transition-colors text-sm">Reset</button>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card rounded-2xl p-6 glow-effect">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse" id="transactionsTable">
+            <thead>
+                <tr class="border-b border-gray-700 text-gray-400 text-xs uppercase tracking-wider">
+                    <th class="pb-3 font-medium">Date</th>
+                    <th class="pb-3 font-medium">Title</th>
+                    <th class="pb-3 font-medium">Category</th>
+                    <th class="pb-3 font-medium">Type</th>
+                    <th class="pb-3 font-medium text-right">Amount</th>
+                </tr>
+            </thead>
+            <tbody class="text-sm">
+                {% for tx in page_obj %}
+                <tr class="tx-row border-b border-gray-800/50 hover:bg-gray-800/20 transition-colors" data-title="{{ tx.title|lower }}" data-category="{{ tx.category.name|default:'' }}" data-type="{{ tx.type }}">
+                    <td class="py-4 text-gray-300">{{ tx.date|date:"Y-m-d H:i" }}</td>
+                    <td class="py-4 font-semibold text-white">{{ tx.title }}</td>
+                    <td class="py-4">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium text-white" 
+                              style="--category-color: {{ tx.category.color|default:'#6c757d' }}; background-color: var(--category-color);">
+                            <i class="{{ tx.category.icon|default:'bi-tag' }}"></i> {{ tx.category.name|default:"Uncategorized" }}
+                        </span>
+                    </td>
+                    <td class="py-4">
+                        {% if tx.type == 'income' %}
+                            <span class="px-2 py-1 text-xs font-medium bg-green-500/10 text-green-400 border border-green-500/20 rounded">Income</span>
+                        {% else %}
+                            <span class="px-2 py-1 text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20 rounded">Expense</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-4 text-right font-bold {% if tx.type == 'income' %}text-green-400{% else %}text-red-400{% endif %}">
+                        ₹{{ tx.amount }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="py-12 text-center text-gray-500">
+                        <i class="bi bi-wallet2 text-5xl mb-4 block opacity-50"></i>
+                        <p class="text-lg">No transactions yet</p>
+                        <p class="text-sm mt-1 mb-4">Add your first transaction to see your data!</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const searchTitle = document.getElementById("searchTitle");
+        const filterCategory = document.getElementById("filterCategory");
+        const filterType = document.getElementById("filterType");
+        const resetFilters = document.getElementById("resetFilters");
+        const rows = document.querySelectorAll(".tx-row");
+
+        function filterTable() {
+            const titleQuery = searchTitle.value.toLowerCase();
+            const catQuery = filterCategory.value;
+            const typeQuery = filterType.value;
+
+            rows.forEach(row => {
+                const rTitle = row.getAttribute("data-title");
+                const rCat = row.getAttribute("data-category");
+                const rType = row.getAttribute("data-type");
+
+                const matchTitle = rTitle.includes(titleQuery);
+                const matchCat = catQuery === "" || rCat === catQuery;
+                const matchType = typeQuery === "" || rType === typeQuery;
+
+                if (matchTitle && matchCat && matchType) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+        }
+
+        searchTitle.addEventListener("input", filterTable);
+        filterCategory.addEventListener("change", filterTable);
+        filterType.addEventListener("change", filterTable);
+
+        resetFilters.addEventListener("click", () => {
+            searchTitle.value = "";
+            filterCategory.value = "";
+            filterType.value = "";
+            filterTable();
+        });
+    });
+</script>
+{% endblock %}

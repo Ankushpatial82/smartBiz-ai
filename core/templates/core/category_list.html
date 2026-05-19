@@ -1,0 +1,57 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-8">
+    <h1 class="text-2xl font-bold text-white">Categories</h1>
+    <a href="{% url 'add_category' %}" class="px-4 py-2 bg-brandBlue hover:bg-blue-600 text-white text-sm font-bold rounded-lg transition-all shadow-lg shadow-brandBlue/20 flex items-center gap-2">
+        <i class="bi bi-plus-circle"></i> New Category
+    </a>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for cat in categories %}
+    <div class="glass-card rounded-2xl p-5 glow-effect group border border-gray-700/50">
+        <div class="flex justify-between items-start mb-4">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-white shadow-lg" 
+                 style="--category-color: {{ cat.color|default:'#475569' }}; background-color: var(--category-color); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);">
+                <i class="{{ cat.icon|default:'bi-tag' }} text-xl"></i>
+            </div>
+            {% if cat.is_favorite %}
+                <div class="w-8 h-8 rounded-full bg-yellow-500/10 flex items-center justify-center text-yellow-500">
+                    <i class="bi bi-star-fill"></i>
+                </div>
+            {% endif %}
+        </div>
+        
+        <h3 class="text-lg font-bold text-white mb-1">{{ cat.name }}</h3>
+        <div class="mb-6">
+            {% if cat.type == 'income' %}
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-green-500/10 text-green-400 border border-green-500/20">Income</span>
+            {% else %}
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-500/10 text-red-400 border border-red-500/20">Expense</span>
+            {% endif %}
+        </div>
+
+        <div class="flex justify-end gap-2 pt-4 border-t border-gray-800">
+            <a href="{% url 'edit_category' pk=cat.id %}" class="p-2 bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-brandBlue rounded-lg transition-colors border border-gray-700">
+                <i class="bi bi-pencil"></i>
+            </a>
+            <a href="{% url 'delete_category' pk=cat.id %}" class="p-2 bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-red-400 rounded-lg transition-colors border border-gray-700">
+                <i class="bi bi-trash"></i>
+            </a>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-span-full py-20 flex flex-col items-center justify-center glass-card rounded-3xl border-dashed border-2 border-gray-700/50">
+        <div class="w-20 h-20 rounded-full bg-gray-800 flex items-center justify-center text-gray-500 text-4xl mb-4">
+            <i class="bi bi-tags"></i>
+        </div>
+        <h3 class="text-xl font-bold text-white mb-2">No categories found</h3>
+        <p class="text-gray-400 mb-6">Create custom categories to organize your financial activity</p>
+        <a href="{% url 'add_category' %}" class="px-6 py-2.5 bg-brandBlue hover:bg-blue-600 text-white font-bold rounded-xl transition-all">
+            Get Started
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

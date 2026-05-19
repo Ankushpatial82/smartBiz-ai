@@ -1,0 +1,100 @@
+{% extends 'core/base.html' %}
+
+{% block noauth_content %}
+<div class="min-h-screen bg-darkBg text-gray-100 font-sans selection:bg-brandPurple selection:text-white">
+    <!-- Navbar -->
+    <nav class="container mx-auto px-6 py-4 flex justify-between items-center relative z-10">
+        <div class="text-2xl font-extrabold tracking-tight flex items-center gap-2">
+            <i class="bi bi-robot text-brandBlue text-3xl"></i>
+            <span class="bg-clip-text text-transparent bg-gradient-to-r from-brandBlue to-brandPurple">Smart Biz AI</span>
+        </div>
+        <div class="hidden md:flex gap-8 text-sm font-medium text-gray-300">
+            <a href="#features" class="hover:text-white transition-colors">Features</a>
+            <a href="#pricing" class="hover:text-white transition-colors">Pricing</a>
+            <a href="#testimonials" class="hover:text-white transition-colors">Testimonials</a>
+        </div>
+        <div class="flex gap-4">
+            <a href="{% url 'login' %}" class="hidden md:flex px-5 py-2 text-sm font-semibold rounded-full hover:bg-white/5 transition-colors">Login</a>
+            <a href="{% url 'signup' %}" class="px-5 py-2 text-sm font-semibold rounded-full bg-gradient-to-r from-brandBlue to-brandPurple hover:opacity-90 shadow-lg shadow-brandBlue/20 transition-all hover:shadow-brandBlue/40">Get Started</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <main class="relative pt-20 pb-32 overflow-hidden">
+        <!-- Glow effects -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-[400px] bg-brandBlue/20 blur-[120px] rounded-full pointer-events-none"></div>
+        
+        <div class="container mx-auto px-6 relative z-10 text-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brandPurple/10 border border-brandPurple/20 text-brandPurple text-xs font-semibold mb-8 tracking-wide uppercase">
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brandPurple opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-brandPurple"></span>
+                </span>
+                Smart Business Intelligence v2.0
+            </div>
+            
+            <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-8 leading-tight">
+                AI-Powered Intelligence for <br/>
+                <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-brandBlue to-brandPurple">Smart Entrepreneurs</span>
+            </h1>
+            
+            <p class="text-lg md:text-xl text-gray-400 mb-12 max-w-2xl mx-auto leading-relaxed">
+                Predict financial growth, generate comprehensive business plans, and analyze customer sentiment in real-time with our advanced AI tools.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="{% url 'signup' %}" class="px-8 py-4 text-base font-bold rounded-full bg-gradient-to-r from-brandBlue to-brandPurple hover:scale-105 shadow-[0_0_40px_rgba(59,130,246,0.3)] transition-all flex items-center justify-center gap-2">
+                    Start Free Trial <i class="bi bi-arrow-right"></i>
+                </a>
+                <a href="#features" class="px-8 py-4 text-base font-bold rounded-full bg-white/5 hover:bg-white/10 border border-white/10 transition-all flex items-center justify-center gap-2">
+                    <i class="bi bi-play-circle"></i> View Demo
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Features -->
+    <section id="features" class="py-24 bg-cardBg/50 relative border-y border-gray-800">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Everything you need to scale</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Stop guessing and start predicting. Our platform provides enterprise-grade AI tools simplified for startups.</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="glass-card p-8 rounded-2xl glow-effect group cursor-pointer">
+                    <div class="w-14 h-14 rounded-xl bg-blue-500/20 text-brandBlue flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Financial Forecasting</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Input your current metrics and let our AI predict your revenue and profit trajectory for the next 12 months with stunning visualizations.</p>
+                </div>
+                
+                <!-- Feature 2 -->
+                <div class="glass-card p-8 rounded-2xl glow-effect group cursor-pointer">
+                    <div class="w-14 h-14 rounded-xl bg-purple-500/20 text-brandPurple flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="bi bi-file-earmark-text"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Business Plan Generator</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Instantly generate investor-ready executive summaries, business models, and marketing strategies based on your raw ideas.</p>
+                </div>
+                
+                <!-- Feature 3 -->
+                <div class="glass-card p-8 rounded-2xl glow-effect group cursor-pointer">
+                    <div class="w-14 h-14 rounded-xl bg-green-500/20 text-green-400 flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="bi bi-chat-square-quote"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Sentiment Analysis</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Paste customer reviews or feedback and immediately understand the overall sentiment, complete with confidence scores and actionable insights.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 text-center text-gray-500 text-sm border-t border-gray-800 mt-20">
+        <p>&copy; 2026 Smart Biz AI. All rights reserved.</p>
+    </footer>
+</div>
+{% endblock %}

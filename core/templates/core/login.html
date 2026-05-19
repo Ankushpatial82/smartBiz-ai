@@ -1,0 +1,63 @@
+{% extends 'core/base.html' %}
+
+{% block noauth_content %}
+<div class="min-h-screen bg-darkBg flex items-center justify-center p-4 relative overflow-hidden">
+    <!-- Glow Background -->
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg h-[400px] bg-brandBlue/20 blur-[120px] rounded-full pointer-events-none"></div>
+
+    <div class="w-full max-w-md relative z-10">
+        <div class="text-center mb-8">
+            <a href="{% url 'landing_page' %}" class="inline-flex items-center gap-2 text-2xl font-bold text-white mb-2">
+                <i class="bi bi-robot text-brandBlue"></i> Smart Biz AI
+            </a>
+            <p class="text-gray-400 text-sm">Welcome back! Log in to your dashboard.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-8 glow-effect">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="mb-4 p-3 rounded-lg text-sm {% if message.tags == 'error' %}bg-red-500/20 border border-red-500/50 text-red-200{% else %}bg-green-500/20 border border-green-500/50 text-green-200{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" class="space-y-5">
+                {% csrf_token %}
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1">Username</label>
+                    <input type="text" name="username" class="w-full bg-gray-900/50 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-brandBlue focus:ring-1 focus:ring-brandBlue transition-colors" placeholder="Enter username" required>
+                    {% if form.username.errors %}
+                        <p class="text-red-400 text-xs mt-1">{{ form.username.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1">Password</label>
+                    <input type="password" name="password" class="w-full bg-gray-900/50 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-brandBlue focus:ring-1 focus:ring-brandBlue transition-colors" placeholder="Enter password" required>
+                    {% if form.password.errors %}
+                        <p class="text-red-400 text-xs mt-1">{{ form.password.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center gap-2 cursor-pointer group">
+                        <input type="checkbox" name="remember_me" class="w-4 h-4 rounded border-gray-600 text-brandBlue focus:ring-brandBlue focus:ring-offset-gray-900 bg-gray-800">
+                        <span class="text-sm text-gray-400 group-hover:text-gray-300">Remember me</span>
+                    </label>
+                    <a href="#" class="text-sm text-brandBlue hover:text-blue-400 transition-colors">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-gradient-to-r from-brandBlue to-brandPurple text-white font-bold rounded-lg shadow-lg shadow-brandBlue/30 hover:opacity-90 hover:-translate-y-0.5 transition-all">
+                    Sign In to Dashboard
+                </button>
+            </form>
+
+            <p class="mt-6 text-center text-sm text-gray-400">
+                Don't have an account? <a href="{% url 'signup' %}" class="text-white hover:text-brandBlue font-medium transition-colors">Create one</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,303 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Dashboard - Smart Biz AI{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-8">
+    <div>
+        <h1 class="text-3xl font-bold text-white mb-1">Hello, {{ user.first_name|default:user.username }} 👋</h1>
+        <p class="text-gray-400">Here's your financial overview for this month.</p>
+    </div>
+    <div>
+        <a href="{% url 'add_transaction' %}"
+            class="inline-flex items-center gap-2 px-4 py-2 bg-brandBlue hover:bg-blue-600 text-white text-sm font-semibold rounded-lg shadow-lg shadow-brandBlue/20 transition-all hover:-translate-y-0.5"><i
+                class="bi bi-plus-circle"></i> Quick Add</a>
+    </div>
+</div>
+
+<!-- Alerts & Insights -->
+{% if alerts or insights %}
+<div class="mb-8 space-y-3">
+    {% for alert in alerts %}
+    <div class="p-4 rounded-lg bg-yellow-500/10 border-l-4 border-yellow-500 text-yellow-200 flex gap-3 shadow-lg">
+        <i class="bi bi-exclamation-triangle-fill mt-0.5"></i> {{ alert }}
+    </div>
+    {% endfor %}
+    {% for insight in insights %}
+    <div class="p-4 rounded-lg bg-blue-500/10 border-l-4 border-brandBlue text-blue-200 flex gap-3 shadow-lg">
+        <i class="bi bi-info-circle-fill mt-0.5"></i> {{ insight }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div
+        class="glass-card rounded-2xl p-6 glow-effect hover:-translate-y-1 transition-transform border-t-4 border-t-brandBlue">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Total Balance</p>
+                <h2 class="text-3xl font-extrabold text-white">₹{{ balance }}</h2>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-blue-500/20 text-brandBlue flex items-center justify-center text-xl">
+                <i class="bi bi-wallet2"></i>
+            </div>
+        </div>
+    </div>
+    <div
+        class="glass-card rounded-2xl p-6 glow-effect hover:-translate-y-1 transition-transform border-t-4 border-t-green-500">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Income (Month)</p>
+                <h2 class="text-3xl font-extrabold text-white">₹{{ total_income }}</h2>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-green-500/20 text-green-400 flex items-center justify-center text-xl">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+        </div>
+    </div>
+    <div
+        class="glass-card rounded-2xl p-6 glow-effect hover:-translate-y-1 transition-transform border-t-4 border-t-red-500">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Expense (Month)</p>
+                <h2 class="text-3xl font-extrabold text-white">₹{{ total_expense }}</h2>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center text-xl">
+                <i class="bi bi-graph-down-arrow"></i>
+            </div>
+        </div>
+    </div>
+    <div
+        class="glass-card rounded-2xl p-6 glow-effect hover:-translate-y-1 transition-transform border-t-4 border-t-brandBlue col-span-1 md:col-span-3">
+        <div class="flex justify-between items-center">
+            <div>
+                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Total Stock Value (Cost Price)
+                </p>
+                <h2 class="text-3xl font-extrabold text-white">₹{{ stock_value }}</h2>
+            </div>
+            <div class="text-brandBlue text-4xl opacity-50">
+                <i class="bi bi-box-seam"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+    <div
+        class="glass-card rounded-2xl p-6 glow-effect hover:-translate-y-1 transition-transform border-t-4 border-t-brandPurple">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Today's Profit</p>
+                <h2
+                    class="text-3xl font-extrabold {% if today_profit >= 0 %}text-green-400{% else %}text-red-400{% endif %}">
+                    ₹{{ today_profit }}</h2>
+            </div>
+            <div
+                class="w-12 h-12 rounded-full bg-purple-500/20 text-brandPurple flex items-center justify-center text-xl">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+        </div>
+    </div>
+    <div
+        class="glass-card rounded-2xl p-6 glow-effect hover:-translate-y-1 transition-transform border-t-4 border-t-indigo-500">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Monthly Profit</p>
+                <h2
+                    class="text-3xl font-extrabold {% if month_profit >= 0 %}text-green-400{% else %}text-red-400{% endif %}">
+                    ₹{{ month_profit }}</h2>
+            </div>
+            <div
+                class="w-12 h-12 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xl">
+                <i class="bi bi-calendar-range"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="glass-card rounded-2xl p-6 glow-effect">
+        <h3 class="text-lg font-bold text-white mb-6">Expenses by Category</h3>
+        <div class="relative w-full h-[300px]">
+            <canvas id="expenseChart"></canvas>
+        </div>
+    </div>
+    <div class="glass-card rounded-2xl p-6 glow-effect">
+        <h3 class="text-lg font-bold text-white mb-6">Business Growth</h3>
+        <div class="relative w-full h-[300px]">
+            <canvas id="growthChart"></canvas>
+        </div>
+    </div>
+</div>
+<div class="glass-card rounded-2xl p-6 glow-effect flex flex-col">
+    <h3 class="text-lg font-bold text-white mb-6">Top Spending & Budgets</h3>
+
+    {% if top_3_categories %}
+    <div class="space-y-4 mb-6">
+        {% for cat in top_3_categories %}
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm"
+                style="--cat-color: {{ cat.category__color|default:'#6c757d' }}; background-color: var(--cat-color);">
+                <i class="{{ cat.category__icon|default:'bi-tag' }}"></i>
+            </div>
+            <div class="flex-1">
+                <p class="text-sm font-bold text-white">{{ cat.category__name|default:'Uncategorized' }}</p>
+                <p class="text-xs text-gray-400">₹{{ cat.total }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <hr class="border-gray-700 mb-6">
+    {% endif %}
+
+    {% if budget_statuses %}
+    <div class="space-y-4 flex-1">
+        {% for bs in budget_statuses %}
+        <div>
+            <div class="flex justify-between text-xs mb-1">
+                <span class="font-bold text-gray-300">{{ bs.category }}</span>
+                <span class="text-gray-400">₹{{ bs.spent }} / ₹{{ bs.limit }}</span>
+            </div>
+            <div class="w-full bg-gray-700 rounded-full h-1.5">
+                {% widthratio bs.spent bs.limit 100 as percentage %}
+                <div class="h-1.5 rounded-full {% if bs.exceeded %}bg-red-500{% else %}bg-brandBlue{% endif %}"
+                    style="width: {% if bs.exceeded %}100{% else %}{{ percentage }}{% endif %}%"></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="flex-1 flex items-center justify-center text-gray-500 text-sm">
+        <p>No budgets set for this month.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Recent Transactions -->
+<div class="glass-card rounded-2xl p-6 glow-effect mb-8">
+    <div class="flex justify-between items-center mb-6">
+        <h3 class="text-lg font-bold text-white">Recent Transactions</h3>
+        <a href="{% url 'transaction_list' %}" class="text-sm text-brandBlue hover:text-blue-400">View All</a>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="border-b border-gray-700 text-gray-400 text-xs uppercase tracking-wider">
+                    <th class="pb-3 font-medium">Date</th>
+                    <th class="pb-3 font-medium">Title</th>
+                    <th class="pb-3 font-medium">Category</th>
+                    <th class="pb-3 font-medium text-right">Amount</th>
+                </tr>
+            </thead>
+            <tbody class="text-sm">
+                {% for tx in recent_transactions %}
+                <tr class="border-b border-gray-800/50 hover:bg-gray-800/20 transition-colors">
+                    <td class="py-4 text-gray-300">{{ tx.date|date:"M d, Y" }}</td>
+                    <td class="py-4 font-semibold text-white">{{ tx.title }}</td>
+                    <td class="py-4">
+                        <span
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium text-white"
+                            style="--cat-color: {{ tx.category.color|default:'#6c757d' }}; background-color: var(--cat-color);">
+                            <i class="{{ tx.category.icon|default:'bi-tag' }}"></i> {{
+                            tx.category.name|default:"Uncategorized" }}
+                        </span>
+                    </td>
+                    <td
+                        class="py-4 text-right font-bold {% if tx.type == 'income' %}text-green-400{% else %}text-red-400{% endif %}">
+                        {% if tx.type == 'income' %}+{% else %}-{% endif %}₹{{ tx.amount }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="py-8 text-center text-gray-500">
+                        <i class="bi bi-wallet2 text-4xl mb-3 block opacity-50"></i>
+                        <p>No transactions yet. Add your first one!</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Expense Chart
+        const ctx = document.getElementById('expenseChart');
+        if (ctx) {
+            const rawData = {{ categories_expenses|safe }} || [];
+            const labels = rawData.map(d => d.category__name || 'Uncategorized');
+            const data = rawData.map(d => parseFloat(d.total) || 0);
+            const bgColors = rawData.map(d => d.category__color || '#6c757d');
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: bgColors,
+                        borderWidth: 0,
+                    }]
+                },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '75%',
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: { color: '#cbd5e1', padding: 20, font: { family: "'Inter', sans-serif" } }
+                }
+            }
+        }
+    });
+        }
+
+    // Growth Chart
+    const growthCtx = document.getElementById('growthChart');
+    if (growthCtx) {
+        new Chart(growthCtx, {
+            type: 'line',
+            data: {
+                labels: {{ days| safe }},
+    datasets: [
+        {
+            label: 'Sales',
+            data: {{ sales_trend| safe }},
+        borderColor: '#3b82f6',
+        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+        fill: true,
+        tension: 0.4
+                        },
+        {
+            label: 'Profit',
+            data: {{ profit_trend| safe }},
+        borderColor: '#8b5cf6',
+        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+        fill: true,
+        tension: 0.4
+                        }
+    ]
+                },
+    options: {
+        responsive: true,
+            maintainAspectRatio: false,
+                plugins: {
+            legend: { labels: { color: '#cbd5e1' } }
+        },
+        scales: {
+            x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
+            y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
+        }
+    }
+            });
+        }
+    });
+</script>
+{% endblock %}

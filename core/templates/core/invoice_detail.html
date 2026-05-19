@@ -1,0 +1,93 @@
+{% extends "core/base.html" %}
+
+{% block title %}Invoice - Smart Biz AI{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex justify-between items-center">
+    <a href="{% url 'sale_list' %}" class="text-gray-400 hover:text-white flex items-center gap-2">
+        <i class="bi bi-arrow-left"></i> Back to Sales
+    </a>
+    <a href="{% url 'download_invoice_pdf' sale.pk %}" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-xl transition-all flex items-center gap-2">
+        <i class="bi bi-file-earmark-pdf"></i> Download PDF
+    </a>
+</div>
+
+<div class="max-w-3xl mx-auto glass-card rounded-2xl p-8 border border-gray-700/50 shadow-2xl">
+    <div class="flex justify-between items-start mb-12">
+        <div>
+            <h2 class="text-4xl font-black bg-clip-text text-transparent bg-gradient-to-r from-brandBlue to-brandPurple mb-2">SMART BIZ AI</h2>
+            <p class="text-gray-400 text-sm">Empowering Your Business with AI</p>
+        </div>
+        <div class="text-right">
+            <h3 class="text-2xl font-bold text-white mb-1">INVOICE</h3>
+            <p class="text-gray-400 text-sm">#INV-{{ sale.id|stringformat:"05d" }}</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-12 mb-12">
+        <div>
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2">Billed To</p>
+            {% if sale.customer %}
+                <p class="text-white font-medium text-lg">{{ sale.customer.name }}</p>
+                <p class="text-gray-400 text-xs">{{ sale.customer.phone }}</p>
+            {% else %}
+                <p class="text-white font-medium text-lg">{{ sale.customer_name|default:"Cash Customer" }}</p>
+            {% endif %}
+        </div>
+        <div class="text-right">
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2">Invoice Date</p>
+            <p class="text-white font-medium">{{ sale.date|date:"F d, Y" }}</p>
+            <p class="text-gray-400 text-xs">{{ sale.date|date:"H:i A" }}</p>
+        </div>
+    </div>
+
+    <div class="border-t border-gray-700/50 pt-8 mb-12">
+        <table class="w-full">
+            <thead class="text-left border-b border-gray-800">
+                <tr>
+                    <th class="pb-4 text-gray-500 text-xs uppercase tracking-wider font-bold">Product Details</th>
+                    <th class="pb-4 text-gray-500 text-xs uppercase tracking-wider font-bold text-center">Quantity</th>
+                    <th class="pb-4 text-gray-500 text-xs uppercase tracking-wider font-bold text-right">Price</th>
+                    <th class="pb-4 text-gray-500 text-xs uppercase tracking-wider font-bold text-right">Amount</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-800/30">
+                <tr>
+                    <td class="py-6">
+                        <p class="text-white font-medium">{{ sale.product.name }}</p>
+                        <p class="text-gray-500 text-xs">{{ sale.product.description|truncatechars:100 }}</p>
+                    </td>
+                    <td class="py-6 text-center text-gray-300">{{ sale.quantity }}</td>
+                    <td class="py-6 text-right text-gray-300">₹{{ sale.price }}</td>
+                    <td class="py-6 text-right text-white font-bold">₹{{ sale.total_price }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="flex justify-end">
+        <div class="w-64 space-y-3">
+            <div class="flex justify-between text-gray-400">
+                <span>Subtotal</span>
+                <span>₹{{ sale.subtotal }}</span>
+            </div>
+            <div class="flex justify-between text-red-400">
+                <span>Discount</span>
+                <span>- ₹{{ sale.discount }}</span>
+            </div>
+            <div class="flex justify-between text-gray-400 border-b border-gray-800 pb-3">
+                <span>Tax (0%)</span>
+                <span>₹0.00</span>
+            </div>
+            <div class="flex justify-between text-xl font-bold text-white pt-2">
+                <span>Total Amount</span>
+                <span class="text-brandBlue">₹{{ sale.total_price }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-16 pt-8 border-t border-gray-800 text-center text-gray-500 text-xs italic">
+        "Thank you for choosing Smart Biz AI! This is a computer-generated invoice."
+    </div>
+</div>
+{% endblock %}

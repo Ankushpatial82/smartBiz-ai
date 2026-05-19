@@ -1,0 +1,145 @@
+{% extends "core/base.html" %}
+
+{% block title %}POS System - Smart Biz AI{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-white">Smart POS System</h1>
+    <p class="text-gray-400">Fast billing interface for retail counters</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Billing Form -->
+    <div class="lg:col-span-2">
+        <div class="glass-card rounded-2xl p-8 border border-gray-700/50">
+            <form method="POST" id="posForm" class="space-y-6">
+                {% csrf_token %}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">Select Product</label>
+                        <select name="product_id" id="productSelect" class="form-select bg-gray-800 border-gray-700 text-white w-full rounded-xl p-3 focus:ring-brandBlue" required>
+                            <option value="">-- Choose Product --</option>
+                            {% for product in products %}
+                            <option value="{{ product.id }}" data-price="{{ product.selling_price }}" data-stock="{{ product.stock_quantity }}">{{ product.name }} (₹{{ product.selling_price }}) - Stock: {{ product.stock_quantity }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">Customer (Optional)</label>
+                        <div class="flex gap-2">
+                            <select name="customer_id" class="form-select bg-gray-800 border-gray-700 text-white flex-1 rounded-xl p-3 focus:ring-brandBlue">
+                                <option value="">-- Guest Customer --</option>
+                                {% for customer in customers %}
+                                <option value="{{ customer.id }}">{{ customer.name }} ({{ customer.phone }})</option>
+                                {% endfor %}
+                            </select>
+                            <a href="{% url 'add_customer' %}" class="bg-gray-700 hover:bg-gray-600 text-white p-3 rounded-xl transition-all" title="Add New Customer">
+                                <i class="bi bi-person-plus"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">Quantity</label>
+                        <input type="number" name="quantity" id="quantityInput" value="1" min="1" class="form-control bg-gray-800 border-gray-700 text-white w-full rounded-xl p-3" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">Discount (₹)</label>
+                        <input type="number" name="discount" id="discountInput" value="0" min="0" step="0.01" class="form-control bg-gray-800 border-gray-700 text-white w-full rounded-xl p-3">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">Unit Price</label>
+                        <input type="text" id="unitPrice" class="form-control bg-gray-900 border-gray-800 text-gray-400 w-full rounded-xl p-3" readonly value="₹0.00">
+                    </div>
+                </div>
+
+                <div class="pt-6 border-t border-gray-700 flex justify-between items-center">
+                    <div>
+                        <p class="text-sm text-gray-400">Total Payable</p>
+                        <h2 class="text-4xl font-black text-brandBlue" id="grandTotal">₹0.00</h2>
+                    </div>
+                    <button type="submit" class="bg-brandBlue hover:bg-blue-600 text-white px-10 py-4 rounded-2xl font-bold text-lg shadow-xl shadow-blue-900/30 transition-all transform hover:scale-105 active:scale-95">
+                        <i class="bi bi-printer-fill mr-2"></i> Print Invoice
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="space-y-6">
+        <div class="glass-card rounded-2xl p-6 border border-gray-700/50">
+            <h3 class="text-lg font-bold text-white mb-4">Stock Status</h3>
+            <div id="stockAlert" class="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-300 text-sm italic">
+                Select a product to see stock status.
+            </div>
+        </div>
+        
+        <div class="glass-card rounded-2xl p-6 border border-gray-700/50 bg-gradient-to-br from-gray-800 to-gray-900">
+            <h3 class="text-lg font-bold text-white mb-4">Keyboard Shortcuts</h3>
+            <ul class="text-xs text-gray-400 space-y-2">
+                <li class="flex justify-between"><span>Focus Product</span> <kbd class="px-2 py-1 bg-gray-700 rounded text-gray-200">F1</kbd></li>
+                <li class="flex justify-between"><span>Enter Quantity</span> <kbd class="px-2 py-1 bg-gray-700 rounded text-gray-200">F2</kbd></li>
+                <li class="flex justify-between"><span>Print / Submit</span> <kbd class="px-2 py-1 bg-gray-700 rounded text-gray-200">Enter</kbd></li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const productSelect = document.getElementById('productSelect');
+    const quantityInput = document.getElementById('quantityInput');
+    const discountInput = document.getElementById('discountInput');
+    const unitPriceDisplay = document.getElementById('unitPrice');
+    const grandTotalDisplay = document.getElementById('grandTotal');
+    const stockAlert = document.getElementById('stockAlert');
+
+    function calculateTotal() {
+        const selectedOption = productSelect.options[productSelect.selectedIndex];
+        if (!selectedOption || !selectedOption.value) {
+            unitPriceDisplay.value = '₹0.00';
+            grandTotalDisplay.innerText = '₹0.00';
+            stockAlert.innerText = 'Select a product to see stock status.';
+            stockAlert.className = 'p-4 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-300 text-sm italic';
+            return;
+        }
+
+        const price = parseFloat(selectedOption.getAttribute('data-price'));
+        const stock = parseInt(selectedOption.getAttribute('data-stock'));
+        const qty = parseInt(quantityInput.value) || 0;
+        const discount = parseFloat(discountInput.value) || 0;
+
+        unitPriceDisplay.value = `₹${price.toFixed(2)}`;
+        const total = (price * qty) - discount;
+        grandTotalDisplay.innerText = `₹${Math.max(0, total).toFixed(2)}`;
+
+        // Stock warning
+        if (qty > stock) {
+            stockAlert.innerText = `⚠️ Low Stock! Only ${stock} items available.`;
+            stockAlert.className = 'p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 font-bold';
+        } else {
+            stockAlert.innerText = `✅ In Stock: ${stock} items.`;
+            stockAlert.className = 'p-4 rounded-xl bg-green-500/10 border border-green-500/20 text-green-400 font-bold';
+        }
+    }
+
+    productSelect.addEventListener('change', calculateTotal);
+    quantityInput.addEventListener('input', calculateTotal);
+    discountInput.addEventListener('input', calculateTotal);
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'F1') {
+            e.preventDefault();
+            productSelect.focus();
+        } else if (e.key === 'F2') {
+            e.preventDefault();
+            quantityInput.focus();
+        }
+    });
+</script>
+{% endblock %}
